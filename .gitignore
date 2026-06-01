@@ -1,0 +1,7 @@
+node_modules/
+.env
+.DS_Store
+.openclaw/
+data/
+prediction-market-scout.pid
+prediction-market-scout.log

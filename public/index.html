@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scout</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Polymarket / Kalshi</p>
+          <h1>Scout</h1>
+        </div>
+        <div class="controls compact-controls">
+          <button id="modeToggle" class="mode-button">Paper</button>
+          <input id="bankroll" type="hidden" value="100" />
+          <input id="risk" type="hidden" value="2" />
+          <button id="refresh">Refresh</button>
+        </div>
+      </section>
+
+      <section class="status" id="status"></section>
+
+      <section>
+        <div class="section-title">
+          <h2>Portfolio</h2>
+          <span id="updated"></span>
+        </div>
+        <div id="portfolioSummary" class="summary-grid"></div>
+        <div class="chart-panel">
+          <div class="section-title chart-title">
+            <h3>PnL</h3>
+            <div class="chart-actions" role="group" aria-label="Chart range">
+              <button class="small range-btn active" data-range="all">All</button>
+              <button class="small range-btn ghost" data-range="month">Month</button>
+              <button class="small range-btn ghost" data-range="day">Day</button>
+            </div>
+            <span class="micro" id="chartLabel"></span>
+          </div>
+          <canvas id="pnlChart" height="130"></canvas>
+        </div>
+      </section>
+
+
+      <details class="live-panel" id="livePanel">
+        <summary>
+          <span>Live trading access</span>
+          <span id="livePanelStatus" class="micro">Local .env only</span>
+        </summary>
+        <div class="live-grid">
+          <label class="check"><input id="liveEnabled" type="checkbox" /> Enable live</label>
+          <label class="check"><input id="liveAutoClose" type="checkbox" /> Auto-close</label>
+          <label>Signature
+            <select id="liveSignature">
+              <option value="POLY_PROXY">POLY_PROXY</option>
+              <option value="EOA">EOA</option>
+              <option value="POLY_GNOSIS_SAFE">POLY_GNOSIS_SAFE</option>
+              <option value="POLY_1271">POLY_1271</option>
+            </select>
+          </label>
+          <label>Max trade USDC <input id="liveMaxTrade" type="number" min="0.1" step="0.1" /></label>
+          <label>Max active <input id="liveMaxActive" type="number" min="1" max="20" step="1" /></label>
+          <label>Daily loss USDC <input id="liveDailyLoss" type="number" min="0.1" step="0.1" /></label>
+          <label>Slippage bps <input id="liveSlippage" type="number" min="1" max="2000" step="1" /></label>
+          <label>Sync ms <input id="liveSyncMs" type="number" min="15000" step="5000" /></label>
+          <label>CLOB host <input id="liveHost" type="text" autocomplete="off" /></label>
+          <label>Funder/proxy address <input id="liveFunder" type="text" autocomplete="off" /></label>
+          <label>Portfolio wallet <input id="liveWallet" type="text" autocomplete="off" placeholder="proxy wallet to read positions" /></label>
+          <label>Private key <input id="livePrivateKey" type="password" autocomplete="off" placeholder="leave blank to keep saved" /></label>
+          <label>API key <input id="liveApiKey" type="password" autocomplete="off" placeholder="leave blank to keep saved" /></label>
+          <label>API secret <input id="liveApiSecret" type="password" autocomplete="off" placeholder="leave blank to keep saved" /></label>
+          <label>API passphrase <input id="liveApiPassphrase" type="password" autocomplete="off" placeholder="leave blank to keep saved" /></label>
+          <button id="saveLiveSettings">Save live access</button>
+          <button id="syncLivePortfolio" class="ghost">Sync positions</button>
+        </div>
+        <p id="liveHelp" class="meta dense">Secrets are written only to local .env and never displayed back. Portfolio wallet lets the bot read existing open positions; Sync positions imports them into REAL mode for auto-close tracking.</p>
+      </details>
+
+      <section class="bot-panel" id="paperBotPanel">
+        <div class="section-title">
+          <h2>Paper bot</h2>
+          <span id="botState" class="micro"></span>
+        </div>
+        <div class="bot-controls">
+          <button id="botStart">Start</button>
+          <button id="botStop" class="ghost">Stop</button>
+          <label>Profile
+            <select id="botProfile">
+              <option value="conservative">Conservative</option>
+              <option value="balanced">Balanced</option>
+              <option value="aggressive">Aggressive</option>
+            </select>
+          </label>
+          <label>Max trades <input id="botMaxTrades" type="number" min="1" max="20" step="1" /></label>
+          <label>Risk <input id="botRisk" type="number" min="0.1" max="25" step="0.1" /><span>%</span></label>
+          <label>Score <input id="botMinScore" type="number" step="1" /></label>
+          <label>Edge <input id="botMinEdge" type="number" min="0" max="25" step="0.1" /><span>%</span></label>
+          <label>Cooldown <input id="botCooldown" type="number" min="1" max="1440" step="1" /></label>
+          <label class="check"><input id="botAutoTune" type="checkbox" /> Auto</label>
+          <button id="botSave" class="ghost">Save</button>
+        </div>
+        <p id="botLastAction" class="meta dense"></p>
+      </section>
+
+
+      <section class="bot-panel live-bot-panel" id="liveBotPanel">
+        <div class="section-title">
+          <h2>Live bot</h2>
+          <span id="liveBotState" class="micro"></span>
+        </div>
+        <div class="bot-controls">
+          <button id="liveBotStart">Start</button>
+          <button id="liveBotStop" class="ghost">Stop</button>
+          <label class="hidden">Profile
+            <select id="liveBotProfile">
+              <option value="balanced">Global</option>
+            </select>
+          </label>
+          <label class="hidden">Max trades <input id="liveBotMaxTrades" type="number" min="1" max="20" step="1" /></label>
+          <label>Risk <input id="liveBotRisk" type="number" min="0.1" max="25" step="0.1" /><span>%</span></label>
+          <label>Score <input id="liveBotMinScore" type="number" step="1" /></label>
+          <label>Edge <input id="liveBotMinEdge" type="number" min="0" max="25" step="0.1" /><span>%</span></label>
+          <label>Cooldown <input id="liveBotCooldown" type="number" min="1" max="1440" step="1" /></label>
+          <button id="liveBotSave" class="ghost">Save</button>
+        </div>
+        <p id="liveBotLastAction" class="meta dense"></p>
+      </section>
+
+      <section class="bot-panel" id="watchedWalletTradesPanel">
+        <div class="section-title">
+          <h2>Watched wallet trades</h2>
+          <span id="watchedWalletTradesMeta" class="micro"></span>
+        </div>
+        <div id="watchedWalletOverlap" class="compact-list watched-overlap"></div>
+        <div id="watchedWalletTrades" class="compact-list wallet-trades-list"></div>
+      </section>
+
+      <section>
+        <h2>Open</h2>
+        <div id="openTrades" class="compact-list"></div>
+      </section>
+
+      <section>
+        <div class="section-title"><h2>Crypto feed</h2><span id="cryptoFeedMeta" class="micro"></span></div>
+        <div id="cryptoFeed" class="compact-list"></div>
+      </section>
+
+      <section>
+        <div class="section-title"><h2>Wallet feed</h2><span id="walletFeedMeta" class="micro"></span></div>
+        <div id="walletFeed" class="compact-list"></div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Top 10</h2>
+        </div>
+        <div id="top" class="top-table"></div>
+      </section>
+
+      <section id="walletPanel" class="wallet-panel hidden"></section>
+
+      <details class="history-panel">
+        <summary>History</summary>
+        <div id="closedTrades" class="compact-list history-list"></div>
+      </details>
+
+      <section>
+        <h2>Active</h2>
+        <div id="active" class="compact-list"></div>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

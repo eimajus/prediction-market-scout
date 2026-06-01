@@ -1,0 +1,22 @@
+{
+  "name": "prediction-market-scout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "check": "node --check server.mjs",
+    "app:start": "./start.sh",
+    "app:stop": "./stop.sh",
+    "app:status": "./status.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@polymarket/clob-client-v2": "^1.0.2",
+    "dotenv": "^17.4.2",
+    "ethers": "^5.8.0"
+  }
+}
